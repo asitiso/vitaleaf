@@ -79,6 +79,22 @@ const products = [
   }),
 ];
 
+it("uses a purchasable pack price for the first-purchase price cap", async () => {
+  const options = [
+    { id: "full", label: "4개월분", sku: "FULL", durationMonths: 4, stock: 5, active: true, isDefault: true, priceAdjustment: 0 },
+    { id: "half", label: "2개월분", sku: "HALF", durationMonths: 2, stock: 2, active: true, isDefault: false, priceAdjustment: -20_000 },
+  ];
+  getProductsMock.mockResolvedValue([
+    makeProduct({ id: "c1", name: "입문용 반통", price: 50_000, stock: 7, purchaseOptions: options }),
+    makeProduct({ id: "c2", name: "반통 품절 상품", price: 25_000, stock: 3, purchaseOptions: [
+      { ...options[0], stock: 0 }, { ...options[1], stock: 3, priceAdjustment: 10_000 },
+    ] }),
+  ]);
+  render(await ProductsPage({ searchParams: Promise.resolve({ promotion: "trial" }) }));
+  expect(screen.getByRole("article", { name: "입문용 반통" })).toHaveTextContent("30,000원부터");
+  expect(screen.queryByRole("article", { name: "반통 품절 상품" })).not.toBeInTheDocument();
+});
+
 it("combines search and category filters and exposes removable chips", async () => {
   const user = userEvent.setup();
   render(<ProductBrowser initialProducts={products} />);

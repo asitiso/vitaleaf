@@ -1,4 +1,5 @@
 import type { Product, ProductFilters } from "./types";
+import { getProductDisplayPrice } from "./purchase-options";
 import {
   HEALTH_CONCERNS,
   PRODUCT_CATEGORIES,
@@ -18,22 +19,24 @@ const creationTime = (product: Product): number => {
   return timestamp === undefined || Number.isNaN(timestamp) ? Number.NEGATIVE_INFINITY : timestamp;
 };
 
-const compareProducts = (left: Product, right: Product, sort: ProductFilters["sort"]): number => {
+type ListingEntry = { product: Product; price: number; index: number };
+
+const compareProducts = (left: ListingEntry, right: ListingEntry, sort: ProductFilters["sort"]): number => {
   switch (sort) {
     case "price-asc":
       return compareNumbers(left.price, right.price);
     case "price-desc":
       return compareNumbers(right.price, left.price);
     case "newest":
-      return compareNumbers(creationTime(right), creationTime(left));
+      return compareNumbers(creationTime(right.product), creationTime(left.product));
     case "popular": {
-      const rank = compareNumbers(left.salesRank ?? Number.POSITIVE_INFINITY, right.salesRank ?? Number.POSITIVE_INFINITY);
+      const rank = compareNumbers(left.product.salesRank ?? Number.POSITIVE_INFINITY, right.product.salesRank ?? Number.POSITIVE_INFINITY);
       if (rank !== 0) return rank;
 
-      const reviews = compareNumbers(right.reviewCount, left.reviewCount);
+      const reviews = compareNumbers(right.product.reviewCount, left.product.reviewCount);
       if (reviews !== 0) return reviews;
 
-      return left.name.localeCompare(right.name, "ko-KR");
+      return left.product.name.localeCompare(right.product.name, "ko-KR");
     }
   }
 };
@@ -42,9 +45,11 @@ export const filterProducts = (products: Product[], filters: ProductFilters): Pr
   const query = normalizeSearchText(filters.query);
   const category = normalize(filters.category);
   const concern = normalize(filters.concern);
+  const usesPrice = filters.minPrice !== null || filters.maxPrice !== null || filters.sort === "price-asc" || filters.sort === "price-desc";
 
   return products
-    .filter((product) => {
+    .map((product, index) => ({ product, index, price: usesPrice ? getProductDisplayPrice(product).price : product.price }))
+    .filter(({ product, price }) => {
       const searchableFields = [
         product.name,
         product.category,
@@ -58,13 +63,12 @@ export const filterProducts = (products: Product[], filters: ProductFilters): Pr
       const matchesQuery = !query || searchableFields.some((field) => normalizeSearchText(field).includes(query));
       const matchesCategory = !category || taxonomyValuesMatch(PRODUCT_CATEGORIES, product.category, filters.category);
       const matchesConcern = !concern || product.concerns.some((item) => taxonomyValuesMatch(HEALTH_CONCERNS, item, filters.concern));
-      const meetsMinimumPrice = filters.minPrice === null || product.price >= filters.minPrice;
-      const meetsMaximumPrice = filters.maxPrice === null || product.price <= filters.maxPrice;
+      const meetsMinimumPrice = filters.minPrice === null || price >= filters.minPrice;
+      const meetsMaximumPrice = filters.maxPrice === null || price <= filters.maxPrice;
       const matchesStock = !filters.inStockOnly || product.stock > 0;
 
       return matchesQuery && matchesCategory && matchesConcern && meetsMinimumPrice && meetsMaximumPrice && matchesStock;
     })
-    .map((product, index) => ({ product, index }))
-    .sort((left, right) => compareProducts(left.product, right.product, filters.sort) || left.index - right.index)
+    .sort((left, right) => compareProducts(left, right, filters.sort) || left.index - right.index)
     .map(({ product }) => product);
 };

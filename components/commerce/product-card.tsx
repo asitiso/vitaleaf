@@ -15,7 +15,9 @@ const discountRate = (product: Product): number | null => {
 
 export function ProductCard({ product, rank, compact = false }: { product: Product; rank?: number; compact?: boolean }) {
   const displayPrice = getProductDisplayPrice(product);
-  const discount = displayPrice.varies ? null : discountRate(product);
+  const discount = !displayPrice.varies && displayPrice.price === product.price ? discountRate(product) : null;
+  const packCaption = displayPrice.basisLabel ? `${displayPrice.basisLabel} 기준`
+    : displayPrice.basisCount > 1 ? `${displayPrice.basisCount}가지 구성` : null;
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
   return (
@@ -35,7 +37,7 @@ export function ProductCard({ product, rank, compact = false }: { product: Produ
           ) : (
             <CategoryArtwork product={product} />
           )}
-          {rank !== undefined ? <span className="product-card__rank" aria-label={`판매 순위 ${rank}위`}>{rank}</span> : null}
+          {rank !== undefined ? <span className="product-card__rank" aria-label={`판매 순위 ${rank}위`}>{String(rank).padStart(2, "0")}</span> : null}
           {product.stock < 1 ? <span className="product-card__sold-out">품절</span> : null}
         </div>
         <div className="product-card__content">
@@ -46,6 +48,7 @@ export function ProductCard({ product, rank, compact = false }: { product: Produ
             <strong className="product-card__price">
               {formatWon(displayPrice.price)}{displayPrice.varies ? "부터" : ""}
             </strong>
+            {packCaption && <span className="product-card__pack">{packCaption}</span>}
           </div>
           {product.originalPrice && discount ? (
             <del className="product-card__original-price">{formatWon(product.originalPrice)}</del>

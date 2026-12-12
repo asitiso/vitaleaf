@@ -82,6 +82,19 @@ const products = [
 ];
 
 describe("filterProducts", () => {
+  const packProduct = makeProduct({ id: "pack", price: 45_000, stock: 5, purchaseOptions: [
+    { id: "full", label: "4개월분", sku: "FULL", durationMonths: 4, stock: 3, active: true, isDefault: true, priceAdjustment: 0 },
+    { id: "half", label: "2개월분", sku: "HALF", durationMonths: 2, stock: 2, active: true, isDefault: false, priceAdjustment: -25_000 },
+  ] });
+  it.each([
+    [{ sort: "price-asc" }, ["pack", "single"]],
+    [{ sort: "price-desc" }, ["single", "pack"]],
+    [{ minPrice: 20_000, maxPrice: 20_000 }, ["pack"]],
+    [{ minPrice: 25_000 }, ["single"]],
+  ] as const)("compares the same pack price shown to shoppers: %o", (filters, ids) => {
+    const catalog = [makeProduct({ id: "single", price: 30_000 }), packProduct];
+    expect(filterProducts(catalog, { ...defaultFilters, ...filters }).map(p => p.id)).toEqual(ids);
+  });
   it.each([
     ["name query", { query: "  오메가  " }, ["omega"]],
     ["hyphenated ingredient spelling", { query: "오메가-3" }, ["omega"]],

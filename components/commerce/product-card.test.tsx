@@ -113,7 +113,7 @@ it("distinguishes missing-photo categories and keeps price next to the name", ()
   }
 });
 
-it("shows the lowest active option price and hides misleading product-level discounts when prices vary", () => {
+it.each([false, true])("names the pack behind a starting price on the card (compact=%s)", (compact) => {
   render(<ProductCard product={{
     ...product,
     stock: 20,
@@ -141,9 +141,11 @@ it("shows the lowest active option price and hides misleading product-level disc
         isDefault: true,
       },
     ],
-  }} />);
+  }} compact={compact} />);
 
-  expect(screen.getByText("45,000원부터")).toBeVisible();
+  const price = screen.getByText("45,000원부터");
+  expect(price).toBeVisible();
+  expect(within(price.parentElement!).getByText("2개월분 기준")).toBeVisible();
   expect(screen.queryByText("20%")).not.toBeInTheDocument();
   expect(screen.queryByText("100,000원")).not.toBeInTheDocument();
 });
@@ -177,7 +179,18 @@ it("preserves the current discount display when active option prices do not vary
   }} />);
 
   expect(screen.getByText("32,000원")).toBeVisible();
+  expect(screen.getByText("2가지 구성")).toBeVisible();
   expect(screen.queryByText("32,000원부터")).not.toBeInTheDocument();
   expect(screen.getByText("20%")).toBeVisible();
   expect(screen.getByText("40,000원")).toBeVisible();
+});
+
+it("does not advertise a base-price discount for a different priced pack", () => {
+  render(<ProductCard product={{ ...product, price: 32_000, originalPrice: 40_000, stock: 5, purchaseOptions: [
+    { id: "half", label: "반통", durationMonths: null, sku: "HALF", priceAdjustment: -12_000, stock: 5, active: true, isDefault: true },
+  ] }} />);
+  expect(screen.getByText("20,000원")).toBeVisible();
+  expect(screen.getByText("반통 기준")).toBeVisible();
+  expect(screen.queryByText("20%")).not.toBeInTheDocument();
+  expect(screen.queryByText("40,000원")).not.toBeInTheDocument();
 });

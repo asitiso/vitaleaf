@@ -131,13 +131,21 @@ export const getDefaultPurchaseOption = (product: PurchaseOptionSource): Purchas
   return defaultOption;
 };
 
-export const getProductDisplayPrice = (product: PurchaseOptionSource): { price: number; varies: boolean } => {
-  const prices = normalizedOptionsFor(product)
-    .filter((option) => option.active)
-    .map((option) => getPurchaseOptionPrice(product.price, option));
-  const price = Math.min(...prices);
-  return { price, varies: new Set(prices).size > 1 };
-};
+export function getProductDisplayPrice(product: PurchaseOptionSource) {
+  const active = normalizedOptionsFor(product).filter(option => option.active);
+  const available = active.filter(option => option.stock > 0);
+  // With no stock, retain a reference price beneath the sold-out overlay,
+  // without presenting a configuration as purchasable.
+  const pool = available.length ? available : active;
+  const floor = Math.min(...pool.map(option => option.priceAdjustment));
+  const cheapest = pool.filter(option => option.priceAdjustment === floor);
+  return {
+    price: product.price + floor,
+    varies: cheapest.length < pool.length,
+    basisLabel: available.length && cheapest.length === 1 && cheapest[0].sku ? cheapest[0].label : null,
+    basisCount: available.length ? cheapest.length : 0,
+  };
+}
 
 export const getProductAvailableStock = (product: PurchaseOptionSource): number =>
   normalizedOptionsFor(product)

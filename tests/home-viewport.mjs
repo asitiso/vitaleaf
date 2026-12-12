@@ -32,9 +32,31 @@ const { chromium } = loadBrowser(process.env.PW_CORE || 'playwright-core');
       assert.ok(sample.visible && sample.ms < 3150, 'First name and price at three seconds: '+JSON.stringify(sample));
       const best = page.locator('.home-product-section').first();
       const cards = best.locator('article');
+      const sampleCard = cards.filter({ has: page.locator('a[href="/products/sample-daily-multivitamin"]') }).first();
+      if (await sampleCard.count()) {
+        const caption = sampleCard.getByText('2개월분 기준', { exact: true });
+        assert.ok(await caption.isVisible(), 'Sample starting price should identify the two-month pack');
+        if (await sampleCard.evaluate(el => el === el.closest('section').querySelector('article'))) {
+          const r = await caption.boundingBox();
+          assert.ok(r && r.x >= 0 && r.x + r.width <= width + 1 && r.y + r.height <= height,
+            'First pack basis must fit the first viewport: ' + JSON.stringify(r));
+        }
+        const listing = await browser.newPage({ viewport: { width, height }, isMobile: width < 500 });
+        try {
+          await listing.goto(new URL('/products?q=데일리%20멀티비타민', page.url()).href);
+          const listed = listing.getByRole('article', { name: '[샘플] 데일리 멀티비타민', exact: true });
+          await listed.getByText('2개월분 기준', { exact: true }).waitFor();
+          assert.equal(await listed.locator('.product-card__price').innerText(), '12,450원부터');
+        } finally { await listing.close(); }
+      }
       if (width === 390 && await cards.count() >= 2) {
         const one = await cards.first().boundingBox(), two = await cards.nth(1).boundingBox();
         assert.ok(one && two && Math.abs(one.y - two.y) < 2 && two.x > one.x, 'Top two ranks must be side by side');
+        if (await sampleCard.count()) {
+          const prices = await Promise.all([0, 1].map(index => cards.nth(index).locator('.product-card__price').boundingBox()));
+          assert.ok(prices.every(Boolean) && Math.abs(prices[0].y - prices[1].y) < 2,
+            'Align prices even when one sample name needs two lines: ' + JSON.stringify(prices));
+        }
       }
       console.log(width + 'px: full first product name and price visible at ' + Math.round(sample.ms) + 'ms');
       if (await cards.count() > 4) {

@@ -50,8 +50,27 @@ describe("purchase options", () => {
       ],
     };
 
-    expect(getProductDisplayPrice(product)).toEqual({ price: 45_000, varies: true });
+    expect(getProductDisplayPrice(product)).toMatchObject({ price: 45_000, varies: true, basisLabel: "2개월분" });
     expect(getDefaultPurchaseOption(product)).toMatchObject({ id: "four-month" });
+  });
+
+  it("quotes an available pack rather than a sold-out or inactive bargain", () => {
+    expect(getProductDisplayPrice({ price: 80_000, stock: 20, purchaseOptions: [
+      option({ id: "half", label: "반통", sku: "HALF", stock: 0, priceAdjustment: -35_000, isDefault: false }),
+      option({ id: "old", label: "이전 구성", sku: "OLD", priceAdjustment: -55_000, active: false, isDefault: false }),
+      option(),
+    ] })).toMatchObject({ price: 80_000, varies: false, basisLabel: "4개월분" });
+  });
+
+  it("keeps a sold-out display price but does not advertise an unavailable pack", () => {
+    expect(getProductDisplayPrice({ price: 80_000, stock: 0, purchaseOptions: [
+      option({ stock: 0 }),
+      option({ id: "half", sku: "HALF", label: "반통", stock: 0, priceAdjustment: -35_000, isDefault: false }),
+    ] })).toMatchObject({ price: 45_000, basisLabel: null });
+  });
+
+  it("does not invent a pack description for legacy products", () => {
+    expect(getProductDisplayPrice({ price: 24_900, stock: 3 })).toMatchObject({ price: 24_900, varies: false, basisLabel: null });
   });
 
   it("sums only active option stock", () => {

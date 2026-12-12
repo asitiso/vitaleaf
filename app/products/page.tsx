@@ -3,6 +3,7 @@ import { getServerProducts } from "../../lib/firebase/server-read";
 import { resolveMenuState, TRIAL_MAX_PRICE_WON } from "../../lib/navigation/menu-state";
 import type { Product } from "../../lib/products/types";
 import { SAMPLE_PRODUCTS } from "../../lib/products/sample-products";
+import { getProductDisplayPrice } from "../../lib/products/purchase-options";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -26,7 +27,7 @@ export default async function ProductsPage({ searchParams }: { searchParams?: Pr
   if (menuState.promotion === "today") {
     products = products.filter((product) => product.originalPrice !== null && product.originalPrice > product.price);
   } else if (menuState.promotion === "trial") {
-    products = products.filter((product) => product.stock > 0 && product.price <= TRIAL_MAX_PRICE_WON);
+    products = products.filter((product) => product.stock > 0 && getProductDisplayPrice(product).price <= TRIAL_MAX_PRICE_WON);
   }
 
   if (menuState.age) {

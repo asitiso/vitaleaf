@@ -66,7 +66,7 @@ export default async function Home() {
         <button type="submit">검색</button>
       </form>
       <header className="home-intro">
-        <div><p>VITALEAF 건강 스토어</p><h1>성분으로 고르는 건강기능식품</h1></div>
+        <h1>성분으로 고르는 건강기능식품</h1>
         <Link href={STOREFRONT_DESTINATIONS.products.href}>전체 상품 <span aria-hidden="true">→</span></Link>
       </header>
 
