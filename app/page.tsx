@@ -51,6 +51,9 @@ export default async function Home() {
     .filter((product) => product.salesRank !== null || product.isBest)
     .sort(byRank);
   const newProducts = products.filter((product) => product.isNew).sort(byNewest);
+  const hasRanking = bestProducts.length > 0;
+  const featured = hasRanking ? bestProducts : products;
+  const browseHref = hasRanking ? STOREFRONT_DESTINATIONS.best.href : STOREFRONT_DESTINATIONS.products.href;
 
   return (
     <main className="home-page">
@@ -67,17 +70,17 @@ export default async function Home() {
       <>
           <section className="home-product-section" aria-labelledby="best-products-title">
             <div className="home-section-heading">
-              <div><p>DAILY RANKING</p><h2 id="best-products-title">오늘의 베스트</h2></div>
-              <nav className="home-age-tabs" aria-label="연령대별 베스트 탐색">
-                <Link href={STOREFRONT_DESTINATIONS.best.href}>전체</Link>
+              <div><p>{hasRanking ? "DAILY RANKING" : "VITALEAF SHOP"}</p><h2 id="best-products-title">{hasRanking ? "오늘의 베스트" : "판매 상품"}</h2></div>
+              <nav className="home-age-tabs" aria-label={hasRanking ? "연령대별 베스트 탐색" : "연령대별 상품 탐색"}>
+                <Link href={browseHref}>전체</Link>
                 {STOREFRONT_MENU.ages.map((age) => (
                   <Link key={age.key} href={age.href}>{age.label}</Link>
                 ))}
               </nav>
-              <Link className="home-section-heading__more" href={STOREFRONT_DESTINATIONS.best.href}>전체 보기</Link>
+              <Link className="home-section-heading__more" href={browseHref}>전체 보기</Link>
             </div>
-            {bestProducts.length > 4 ? <p className="home-product-swipe-hint">옆으로 밀어 더 보기</p> : null}
-            <ProductGrid status={bestProducts.length ? "ready" : "empty"} products={bestProducts} showRanks />
+            {featured.length > 4 ? <p className="home-product-swipe-hint">옆으로 밀어 더 보기</p> : null}
+            <ProductGrid status="ready" products={featured} showRanks={hasRanking} />
           </section>
 
           <HomePromoCards />
@@ -91,14 +94,14 @@ export default async function Home() {
             {isSampleCatalog ? <p className="sample-catalog-notice">샘플 상품으로 쇼핑몰 기능을 미리 확인하고 있습니다.</p> : null}
           </div>
 
-          <section className="home-product-section" aria-labelledby="new-products-title">
+          {newProducts.length > 0 && <section className="home-product-section" aria-labelledby="new-products-title">
             <div className="home-section-heading">
               <div><p>JUST ARRIVED</p><h2 id="new-products-title">새로 들어왔어요</h2></div>
               <Link className="home-section-heading__more" href={STOREFRONT_DESTINATIONS.newest.href}>전체 보기</Link>
             </div>
             {newProducts.length > 4 ? <p className="home-product-swipe-hint">옆으로 밀어 더 보기</p> : null}
-            <ProductGrid status={newProducts.length ? "ready" : "empty"} products={newProducts} />
-          </section>
+            <ProductGrid status="ready" products={newProducts} />
+          </section>}
       </>
 
       <section className="home-transparency" aria-labelledby="transparency-title">

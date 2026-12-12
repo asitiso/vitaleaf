@@ -25,6 +25,6 @@ Small phones; missing product images; sample catalog; option products; products 
 
 ### Task 2: Put the first product before benefits
 
-- [ ] Update app/page.test.tsx to require the descriptive heading and DOM order; extend the browser test for complete name and price at 390×844 and 1440×900. Run and confirm failure.
-- [ ] In app/page.tsx use one short introduction, render best cards before proof/benefits; keep sample notices and product-detail option selection. Update only affected layout rules and obsolete assertions in app/home-responsive-css.test.ts.
-- [ ] Run the focused tests, full suite, lint, production build; repeat the 3s check and exercise option selection → cart → checkout without submitting a real order.
+- [x] Update app/page.test.tsx to require the descriptive heading and DOM order; extend the browser test for complete name and price at 390×844 and 1440×900. Run and confirm failure.
+- [x] In app/page.tsx use one short introduction, render best cards before proof/benefits; keep sample notices and product-detail option selection. Update only affected layout rules and obsolete assertions in app/home-responsive-css.test.ts.
+- [x] Run the focused tests, full suite, lint, production build; repeat the 3s check and exercise option selection → cart → checkout without submitting a real order.

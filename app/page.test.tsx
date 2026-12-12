@@ -145,6 +145,16 @@ it("shows clearly labelled sample products when the catalog is empty", async () 
   expect(screen.getAllByRole("article", { name: "[샘플] 패밀리 건강 선물세트" })).toHaveLength(2);
 });
 
+it("shows an ordinary purchasable product without inventing a bestseller rank", async () => {
+  getProductsMock.mockResolvedValue([{ ...product, salesRank: null, isBest: false, isNew: false }]);
+  render(await Home());
+  const featured = screen.getByRole("region", { name: "판매 상품" });
+  expect(within(featured).getByRole("article", { name: product.name })).toBeVisible();
+  expect(within(featured).queryByLabelText(/판매 순위/)).toBeNull();
+  expect(within(featured).getByRole("link", { name: "전체 보기" })).toHaveAttribute("href", "/products");
+  expect(screen.queryByText("조건에 맞는 상품이 없습니다")).not.toBeInTheDocument();
+});
+
 it("keeps the demo catalog usable when Firestore cannot load", async () => {
   getProductsMock.mockImplementation(() => {
     throw new Error("offline");
