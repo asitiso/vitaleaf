@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { HOME_GROUP_SIZE } from "../../lib/products/discovery";
 import type { Product } from "../../lib/products/types";
+import { useHydrated } from "../../lib/ui/use-hydrated";
 import { ProductCard } from "./product-card";
 
 type Props = {
@@ -20,16 +21,11 @@ function Chevron({ back = false }: { back?: boolean }) {
   </svg>;
 }
 
-// Server HTML stays fully navigable even if the interactive bundle never arrives.
-const subscribeToHydration = () => () => {};
-const clientReady = () => true;
-const serverReady = () => false;
-
 export function HomeProductShelf({ title, eyebrow, browseHref, products, showRanks, children }: Props) {
   const id = useId();
   const track = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
-  const interactive = useSyncExternalStore(subscribeToHydration, clientReady, serverReady);
+  const interactive = useHydrated();
   const pages = Math.ceil(products.length / HOME_GROUP_SIZE);
   const canPage = pages > 1;
   function goTo(index: number) {

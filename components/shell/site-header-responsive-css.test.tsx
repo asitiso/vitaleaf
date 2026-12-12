@@ -62,6 +62,7 @@ describe("responsive SiteHeader target contract", () => {
       .toHaveAccessibleName("모바일 주요 메뉴");
     expect(within(drawer).getByRole("link", { name: "영양제" }).closest("ul"))
       .toHaveClass("mega-menu__link-list");
+    await user.click(within(drawer).getByRole("tab", { name: "연령별" }));
     expect(within(drawer).getByRole("link", { name: "50대+" }).closest("ul"))
       .toHaveClass("mega-menu__age-list");
   });

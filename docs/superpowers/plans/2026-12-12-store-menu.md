@@ -20,6 +20,12 @@ Short screens, keyboard-only activation, hidden groups excluded from focus, resi
 
 ### Task 1: Redesign the shared menu
 
-- [ ] Add behavior tests to components/shell/{site-header,mega-menu}.test.tsx for new arrivals, mobile group switching, correct destinations, account/shopping separation, and update responsive tests to match the selected group. Run focused tests and observe failures.
-- [ ] Update lib/navigation/storefront-menu.ts, components/shell/{site-header,mega-menu}.tsx and app/globals.css; use accessible buttons/links, native document navigation when the menu unmounts, keep the groups data-driven.
-- [ ] Prove the visible links on 320–1440px, actual category, health, age, sorting, search and account routes, Escape and resize in tests/store-menu-viewport.mjs. Run full tests, lint, production build; record before/after. Commit locally.
+- [x] Add behavior tests to components/shell/{site-header,mega-menu}.test.tsx for new arrivals, mobile group switching, correct destinations, account/shopping separation, and update responsive tests to match the selected group. Run focused tests and observe failures.
+- [x] Update lib/navigation/storefront-menu.ts, components/shell/{site-header,mega-menu}.tsx and app/globals.css; use accessible buttons/links, native document navigation when the menu unmounts, keep the groups data-driven.
+- [x] Prove the visible links on 320–1440px, actual category, health, age, sorting, search and account routes, Escape and resize in tests/store-menu-viewport.mjs. Run full tests, lint, production build; record before/after. Commit locally.
+
+## Browser checks
+
+- At 390 × 844, with the same local guest state, the old menu was 2,089 px high and the skin link began at y=1,241 px. Selecting 건강 고민 in the new menu shows all ten choices without scrolling: skin now begins at y=427 px; the menu content is 888 px tall.
+- At 1440 px, the expanded panel is 320 px tall (was 407 px). At 768 px the header shortcuts still fit one row.
+- With BASE_URL pointing to a local build, run `node tests/store-menu-viewport.mjs` and `node tests/home-viewport.mjs`. PW_CORE / CHROME_BIN can point to an existing Playwright and Chromium installation.

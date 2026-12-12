@@ -66,14 +66,13 @@ const toAgeMenuItem = (option: TaxonomyOption): StorefrontMenuItem => ({
   description: option.description,
 });
 
+const shop = [STOREFRONT_DESTINATIONS.best, STOREFRONT_DESTINATIONS.newest, STOREFRONT_DESTINATIONS.today] as const;
+const guides = [STOREFRONT_DESTINATIONS.concerns, STOREFRONT_DESTINATIONS.gift, STOREFRONT_DESTINATIONS.ingredientsGuide] as const;
+
 export const STOREFRONT_MENU = {
-  header: [
-    STOREFRONT_DESTINATIONS.best,
-    STOREFRONT_DESTINATIONS.today,
-    STOREFRONT_DESTINATIONS.concerns,
-    STOREFRONT_DESTINATIONS.gift,
-    STOREFRONT_DESTINATIONS.ingredientsGuide,
-  ],
+  header: [...shop, ...guides],
+  shop,
+  guides,
   footer: [
     STOREFRONT_DESTINATIONS.story,
     STOREFRONT_DESTINATIONS.help,

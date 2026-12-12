@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderToString } from "react-dom/server";
 
 const { authState, signOutMember } = vi.hoisted(() => ({
   authState: {
@@ -48,6 +49,17 @@ beforeEach(() => {
 });
 
 describe("SiteHeader", () => {
+  it("enables menu triggers only once they can handle input, without waiting for account checks", () => {
+    authState.status = "checking";
+    const documentBeforeJS = new DOMParser().parseFromString(renderToString(<CartProvider><SiteHeader /></CartProvider>), "text/html");
+    for (const selector of [".site-header__mobile-trigger", ".site-header__category-trigger"]) {
+      expect(documentBeforeJS.querySelector<HTMLButtonElement>(selector)?.disabled).toBe(true);
+    }
+    renderHeader();
+    expect(screen.getByRole("button", { name: "메뉴 열기" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "전체 카테고리" })).toBeEnabled();
+  });
+
   it("renders the public shipping benefit from the shared policy", () => {
     const shipping = STORE_POLICIES.shipping as { freeThreshold: number; dispatch: string };
     const original = { ...shipping };
@@ -167,6 +179,21 @@ describe("SiteHeader", () => {
     }
   });
 
+  it("offers new arrivals directly and separates shopping from account actions in the drawer", async () => {
+    const user = userEvent.setup();
+    renderHeader();
+    const desktop = screen.getByRole("navigation", { name: "주요 메뉴" });
+    expect(within(desktop).getByRole("link", { name: "신상품" })).toHaveAttribute("href", "/products?sort=newest");
+    await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
+    const drawer = within(screen.getByRole("dialog", { name: "모바일 메뉴" }));
+    const shop = within(drawer.getByRole("navigation", { name: "모바일 주요 메뉴" }));
+    const account = within(drawer.getByRole("navigation", { name: "주문·계정" }));
+    expect(shop.getByRole("link", { name: "신상품" })).toHaveAttribute("href", "/products?sort=newest");
+    expect(shop.queryByRole("link", { name: "로그인" })).toBeNull();
+    expect(account.getByRole("link", { name: "주문조회" })).toHaveAttribute("href", "/order-lookup");
+    expect(account.getByRole("link", { name: "마이페이지" })).toHaveAttribute("href", "/login?next=/mypage");
+  });
+
   it("opens the category menu and exposes health concern links", async () => {
     const user = userEvent.setup();
     renderHeader();
@@ -214,6 +241,18 @@ describe("SiteHeader", () => {
     await user.click(trigger);
     await user.click(document.body);
 
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("tabs into an opened desktop panel and closes it when a shopping shortcut is chosen", async () => {
+    const user = userEvent.setup();
+    renderHeader();
+    const trigger = screen.getByRole("button", { name: "전체 카테고리" });
+    await user.click(trigger);
+    await user.tab();
+    const panel = screen.getByRole("region", { name: "전체 카테고리 메뉴" });
+    expect(panel).toContainElement(document.activeElement as HTMLElement);
+    await user.click(within(screen.getByRole("navigation", { name: "주요 메뉴" })).getByRole("link", { name: "베스트" }));
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 
@@ -267,8 +306,10 @@ describe("mobile drawer accessibility", () => {
     await user.click(screen.getByRole("button", { name: "메뉴 열기" }));
 
     const drawer = screen.getByRole("dialog", { name: "모바일 메뉴" });
-    expect(within(drawer).getByRole("heading", { name: "상품 카테고리" })).toBeVisible();
+    expect(within(drawer).getByRole("link", { name: "비타민" })).toBeVisible();
+    await user.click(within(drawer).getByRole("tab", { name: "건강 고민" }));
     expect(within(drawer).getByRole("link", { name: "피로·활력" })).toBeVisible();
+    await user.click(within(drawer).getByRole("tab", { name: "연령별" }));
     expect(within(drawer).getByRole("link", { name: "50대+" })).toBeVisible();
   });
 

@@ -7,10 +7,13 @@ import { useAuth } from "../../features/auth/auth-context";
 import { useCart } from "../../features/cart/cart-context";
 import { STOREFRONT_DESTINATIONS, STOREFRONT_MENU } from "../../lib/navigation/storefront-menu";
 import { formatShippingBenefitBar } from "../../lib/site/policies";
+import { useHydrated } from "../../lib/ui/use-hydrated";
 
 import { MegaMenu } from "./mega-menu";
+import { MenuIcon } from "./menu-icon";
 
 const MEGA_MENU_ID = "site-header-mega-menu";
+const quickIcons = { products: "grid", best: "award", newest: "sprout", today: "tag" } as const;
 
 function SearchForm({
   className,
@@ -59,10 +62,12 @@ function AccountActions({
   auth,
   documentNavigation = false,
   onLogout,
+  onNavigate,
 }: {
   auth: HeaderAuth;
   documentNavigation?: boolean;
   onLogout?: () => void;
+  onNavigate?: () => void;
 }) {
   const { status, user, error, signOutMember } = auth;
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -82,7 +87,7 @@ function AccountActions({
 
   const accountLink = (href: string, label: string) => (
     documentNavigation
-      ? <a href={href}>{label}</a>
+      ? <a href={href} onClick={onNavigate}>{label}</a>
       : <Link href={href}>{label}</Link>
   );
   const errorNotice = error ? <span className="site-header__account-error" role="alert">{error}</span> : null;
@@ -107,15 +112,17 @@ function AccountMenu({
   auth,
   documentNavigation = false,
   onLogout,
+  onNavigate,
 }: {
   auth: HeaderAuth;
   documentNavigation?: boolean;
   onLogout?: () => void;
+  onNavigate?: () => void;
 }) {
   const isMember = auth.status === "signed-in" && auth.user !== null;
   const accountHref = isMember ? STOREFRONT_DESTINATIONS.mypage.href : "/login?next=/mypage";
   const accountLink = documentNavigation
-    ? <a href={accountHref}>{STOREFRONT_DESTINATIONS.mypage.label}</a>
+    ? <a href={accountHref} onClick={onNavigate}>{STOREFRONT_DESTINATIONS.mypage.label}</a>
     : <Link href={accountHref}>{STOREFRONT_DESTINATIONS.mypage.label}</Link>;
 
   if (auth.status === "checking") {
@@ -124,9 +131,9 @@ function AccountMenu({
 
   return isMember ? <>
     {accountLink}
-    <AccountActions auth={auth} documentNavigation={documentNavigation} onLogout={onLogout} />
+    <AccountActions auth={auth} documentNavigation={documentNavigation} onLogout={onLogout} onNavigate={onNavigate} />
   </> : <>
-    <AccountActions auth={auth} documentNavigation={documentNavigation} onLogout={onLogout} />
+    <AccountActions auth={auth} documentNavigation={documentNavigation} onLogout={onLogout} onNavigate={onNavigate} />
     {accountLink}
   </>;
 }
@@ -134,10 +141,11 @@ function AccountMenu({
 function getFocusableElements(container: HTMLElement) {
   return Array.from(
     container.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled])'),
-  ).filter((element) => !element.closest("[hidden]"));
+  ).filter((element) => element.tabIndex >= 0 && !element.closest("[hidden]"));
 }
 
 export function SiteHeader() {
+  const interactive = useHydrated();
   const { itemCount } = useCart();
   const auth = useAuth();
   const isMember = auth.status === "signed-in" && auth.user !== null;
@@ -165,6 +173,23 @@ export function SiteHeader() {
   const toggleMobileSearch = () => {
     setIsMobileSearchOpen((isOpen) => !isOpen);
   };
+
+  useEffect(() => {
+    if ((!isMobileMenuOpen && !isMegaMenuOpen) || !window.matchMedia) return;
+    const media = window.matchMedia("(max-width: 767px)");
+    const onLayoutChange = (event: MediaQueryListEvent) => {
+      if (!event.matches && isMobileMenuOpen) {
+        setIsMobileMenuOpen(false);
+        setIsMobileSearchOpen(false);
+        categoryTriggerRef.current?.focus();
+      } else if (event.matches && isMegaMenuOpen) {
+        setIsMegaMenuOpen(false);
+        mobileMenuTriggerRef.current?.focus();
+      }
+    };
+    media.addEventListener("change", onLayoutChange);
+    return () => media.removeEventListener("change", onLayoutChange);
+  }, [isMobileMenuOpen, isMegaMenuOpen]);
 
   useEffect(() => {
     if (!isMegaMenuOpen) return;
@@ -233,7 +258,7 @@ export function SiteHeader() {
       <div className="site-header__benefit-bar"><p>{formatShippingBenefitBar()}</p></div>
       <div className="site-header__main-shell">
         <div className="site-header__main-row">
-          <button ref={mobileMenuTriggerRef} className="site-header__mobile-trigger" type="button" aria-label="메뉴 열기" aria-expanded={isMobileMenuOpen} onClick={() => setIsMobileMenuOpen(true)}><span aria-hidden="true">☰</span></button>
+          <button ref={mobileMenuTriggerRef} className="site-header__mobile-trigger" type="button" disabled={!interactive} aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded={isMobileMenuOpen} onClick={() => setIsMobileMenuOpen(true)}><MenuIcon name="menu" size={22} /></button>
           <Link className="site-header__wordmark" href={STOREFRONT_DESTINATIONS.home.href} aria-label="Vitaleaf 홈"><span>VITA</span>LEAF</Link>
           <SearchForm />
           <nav className="site-header__utility-nav" aria-label="사용자 메뉴">
@@ -249,20 +274,22 @@ export function SiteHeader() {
             <Link className="site-header__mobile-account" href={accountHref} aria-label="마이페이지"><AccountIcon aria-hidden /></Link>
           </div>
         </div>
-        <div ref={menuRootRef} className="site-header__navigation-row">
+        <div ref={menuRootRef} className="site-header__navigation-row" onBlur={event => {
+          if (isMegaMenuOpen && event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) closeMegaMenu();
+        }}>
           <nav className="site-header__primary-nav" aria-label="주요 메뉴">
-            <button ref={categoryTriggerRef} className="site-header__category-trigger" type="button" aria-expanded={isMegaMenuOpen} aria-controls={MEGA_MENU_ID} onClick={() => setIsMegaMenuOpen((isOpen) => !isOpen)}><span aria-hidden="true">☷</span> 전체 카테고리</button>
-            {STOREFRONT_MENU.header.map((item) => <Link key={item.key} href={item.href}>{item.label}</Link>)}
+            <button ref={categoryTriggerRef} className="site-header__category-trigger" type="button" disabled={!interactive} aria-expanded={isMegaMenuOpen} aria-controls={MEGA_MENU_ID} onClick={() => setIsMegaMenuOpen((isOpen) => !isOpen)}><MenuIcon name="menu" />전체 카테고리<MenuIcon name="down" size={14} /></button>
+            {isMegaMenuOpen ? <MegaMenu id={MEGA_MENU_ID} onNavigate={() => closeMegaMenu()} /> : null}
+            {STOREFRONT_MENU.header.map((item) => <Link key={item.key} href={item.href} onClick={() => closeMegaMenu()}>{item.label}</Link>)}
           </nav>
-          {isMegaMenuOpen ? <MegaMenu id={MEGA_MENU_ID} onNavigate={() => closeMegaMenu()} /> : null}
         </div>
       </div>
       {isMobileMenuOpen ? (
         <div className="site-header__drawer-backdrop">
-          <button className="site-header__drawer-close" type="button" aria-label="모바일 메뉴 닫기" onClick={() => closeMobileMenu(true)} />
+          <button className="site-header__drawer-close" type="button" aria-label="모바일 메뉴 닫기" tabIndex={-1} onClick={() => closeMobileMenu(true)} />
           <aside ref={mobileDrawerRef} className="site-header__mobile-drawer" role="dialog" aria-modal="true" aria-label="모바일 메뉴">
             <div className="site-header__drawer-header">
-              <span>메뉴</span>
+              <h2>쇼핑 메뉴</h2>
               <div className="site-header__drawer-actions">
                 <button
                   ref={mobileSearchToggleRef}
@@ -272,8 +299,8 @@ export function SiteHeader() {
                   aria-expanded={isMobileSearchOpen}
                   aria-controls="mobile-site-search-form"
                   onClick={toggleMobileSearch}
-                >검색</button>
-                <button ref={mobileCloseButtonRef} type="button" onClick={() => closeMobileMenu(true)}>닫기</button>
+                ><MenuIcon name="search" size={16} />검색</button>
+                <button ref={mobileCloseButtonRef} type="button" aria-label="닫기" onClick={() => closeMobileMenu(true)}><MenuIcon name="close" size={22} /></button>
               </div>
             </div>
             <SearchForm
@@ -282,15 +309,24 @@ export function SiteHeader() {
               hidden={!isMobileSearchOpen}
               inputRef={mobileSearchInputRef}
             />
-            <nav aria-label="모바일 주요 메뉴">
-              <AccountMenu auth={auth} documentNavigation onLogout={() => closeMobileMenu()} />
-              {/* The drawer unmounts on click, so this destination must use browser document navigation. */}
-              <a href={STOREFRONT_DESTINATIONS.products.href} onClick={() => closeMobileMenu()}>전체 상품</a>
-              {STOREFRONT_MENU.header.map((item) => <a key={item.key} href={item.href} onClick={() => closeMobileMenu()}>{item.label}</a>)}
-              <a href={STOREFRONT_DESTINATIONS.cart.href} onClick={() => closeMobileMenu()}>장바구니 ({itemCount})</a>
-              {!isMember && auth.status !== "checking" ? <a href={STOREFRONT_DESTINATIONS.orderLookup.href} onClick={() => closeMobileMenu()}>{STOREFRONT_DESTINATIONS.orderLookup.label}</a> : null}
+            <nav className="drawer-shop" aria-label="모바일 주요 메뉴">
+              <h3>쇼핑 바로가기</h3>
+              {/* The drawer unmounts on selection. Native links still complete the navigation. */}
+              <div className="drawer-shop__quick">{[STOREFRONT_DESTINATIONS.products, ...STOREFRONT_MENU.shop].map(item => (
+                <a key={item.key} href={item.href} onClick={() => closeMobileMenu()}><MenuIcon name={quickIcons[item.key]} size={21} />{item.label}</a>
+              ))}</div>
+              <div className="drawer-shop__guides">{STOREFRONT_MENU.guides.map(item => (
+                <a key={item.key} href={item.href} onClick={() => closeMobileMenu()}>{item.label}</a>
+              ))}</div>
             </nav>
             <MegaMenu variant="drawer" onNavigate={() => closeMobileMenu()} />
+            <nav className="drawer-account" aria-label="주문·계정">
+              <h3>주문·계정</h3>
+              <AccountMenu auth={auth} documentNavigation onLogout={() => closeMobileMenu(true)} onNavigate={() => closeMobileMenu()} />
+              <a href={STOREFRONT_DESTINATIONS.cart.href} onClick={() => closeMobileMenu()}>장바구니 ({itemCount})</a>
+              {!isMember && auth.status !== "checking" ? <a href={STOREFRONT_DESTINATIONS.orderLookup.href} onClick={() => closeMobileMenu()}>{STOREFRONT_DESTINATIONS.orderLookup.label}</a> : null}
+              <a href={STOREFRONT_DESTINATIONS.help.href} onClick={() => closeMobileMenu()}>{STOREFRONT_DESTINATIONS.help.label}</a>
+            </nav>
           </aside>
         </div>
       ) : null}
