@@ -37,6 +37,45 @@ async function isFocused(el) {
 }
 
 try {
+  // On a landscape phone the wide navigation opens below the header. Its last
+  // link must be visible by scrolling the menu itself, not the page behind it.
+  {
+    const page = await browser.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+    await page.goto(base, { waitUntil: 'networkidle' });
+    await button(page, '전체 카테고리').click();
+    const menu = page.getByRole('region', { name: '전체 카테고리 메뉴' });
+    for (const [width, height] of [[780, 360], [844, 390], [844, 320]]) {
+      await page.setViewportSize({ width, height });
+      await menu.evaluate(el => { el.scrollTop = el.scrollHeight; });
+      await rectInside(menu.getByRole('link', { name: /첫 구매 추천/ }), width, height, 36);
+      assert.equal(await page.evaluate(() => window.scrollY), 0, 'The underlying page must stay in place');
+    }
+    await menu.getByRole('link', { name: /첫 구매 추천/ }).click();
+    await checkRoute(page, '/products?promotion=trial', '첫 구매 추천');
+    await page.close();
+    console.log('780–844px landscape: last destination reachable inside the menu at 320–390px tall');
+  }
+  {
+    const page = await browser.newPage({ viewport: { width: 620, height: 320 } });
+    await page.goto(base, { waitUntil: 'networkidle' });
+    const drawer = await openDrawer(page);
+    const help = link(drawer, '고객센터');
+    await help.focus();
+    for (let i = 0; i < 36; i++) {
+      const focused = await drawer.evaluate(el => {
+        const node = document.activeElement;
+        return { label: node?.textContent, inside: el.contains(node),
+          headerAction: !!node?.closest('.site-header__drawer-header'), rect: node?.getBoundingClientRect().toJSON(),
+          headerBottom: el.querySelector('.site-header__drawer-header').getBoundingClientRect().bottom };
+      });
+      assert.ok(focused.inside && (focused.headerAction ||
+        (focused.rect.top >= focused.headerBottom - 1 && focused.rect.bottom <= 321)), 'Obscured keyboard focus: ' + JSON.stringify(focused));
+      if (focused.headerAction) break;
+      await page.keyboard.press('Shift+Tab');
+    }
+    await page.close();
+    console.log('620×320: reverse tabbing keeps links visible below the sticky drawer heading');
+  }
   for (const [width, height] of [[320, 640], [390, 844]]) {
     const page = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true });
     await page.goto(base, { waitUntil: 'networkidle' });

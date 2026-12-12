@@ -28,4 +28,6 @@ Short screens, keyboard-only activation, hidden groups excluded from focus, resi
 
 - At 390 × 844, with the same local guest state, the old menu was 2,089 px high and the skin link began at y=1,241 px. Selecting 건강 고민 in the new menu shows all ten choices without scrolling: skin now begins at y=427 px; the menu content is 888 px tall.
 - At 1440 px, the expanded panel is 320 px tall (was 407 px). At 768 px the header shortcuts still fit one row.
+- On short landscape screens, check the last promotion at 844 × 320 after scrolling the panel and reverse-Tab through the 620 × 320 drawer below its sticky heading. Both checks initially reproduced clipped links and now pass without scrolling the page behind the menu.
 - With BASE_URL pointing to a local build, run `node tests/store-menu-viewport.mjs` and `node tests/home-viewport.mjs`. PW_CORE / CHROME_BIN can point to an existing Playwright and Chromium installation.
+- Review boundary: account-state links and the option → cart → checkout flow were verified without creating a real account or submitting a payment. Live authentication and payment operations are not asserted by this menu change.
