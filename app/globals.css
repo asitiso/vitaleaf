@@ -750,7 +750,7 @@ body { font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", Arial, sa
 }
 
 @media (max-width: 620px) {
-  .home-page { gap: 24px; padding-top: 12px; }
+  .home-page { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 12px; }
   .home-mobile-search { display: flex; }
   .home-promotions { display: block; }
   .home-hero { min-height: 200px; padding: 20px; }
@@ -766,7 +766,7 @@ body { font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", Arial, sa
   .home-trust-bar strong { font-size: 12px; }
   .home-trust-bar span { display: none; }
   .sample-catalog-notice { margin: 0; }
-  .home-product-section { gap: 20px; }
+  .home-product-section { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .home-product-swipe-hint { display: block; margin: -10px 0 -5px; color: #4f6259; font-size: 12px; font-weight: 700; text-align: right; }
   .home-section-heading { align-items: start; flex-wrap: wrap; }
   .home-section-heading h2 { font-size: 27px; }
