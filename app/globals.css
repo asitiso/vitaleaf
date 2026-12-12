@@ -636,6 +636,7 @@ body { font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", Arial, sa
 .shelf-actions, .shelf-pagination { display: inline-flex; align-items: center; gap: 8px; }
 .shelf-actions { margin-left: auto; }
 .shelf-pagination { gap: 1px; border: 1px solid #d6e1d8; border-radius: 999px; background: white; }
+.shelf-pagination[hidden] { visibility: hidden; }
 .shelf-pagination button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--color-forest); cursor: pointer; }
 .shelf-pagination button:disabled { color: #a3b2aa; cursor: default; }
 .shelf-pagination button:not(:disabled):hover, .shelf-pagination button:not(:disabled):active { background: var(--color-mint); }

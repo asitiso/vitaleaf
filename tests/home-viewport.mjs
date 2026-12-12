@@ -66,6 +66,9 @@ const { chromium } = loadBrowser(process.env.PW_CORE || 'playwright-core');
         await checkPage(0);
         await page.keyboard.press('ArrowRight');
         await checkPage(1);
+        await page.keyboard.press('Tab');
+        assert.ok(await cards.nth(4).locator('a').evaluate(link => link === document.activeElement),
+          'Tab from the shelf should enter the group just selected, not jump back to product one');
         await page.setViewportSize({ width: width < 500 ? 620 : 1024, height });
         await checkPage(1);
         await prev.click();

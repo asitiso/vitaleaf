@@ -20,7 +20,7 @@ export function ProductCard({ product, rank, compact = false }: { product: Produ
 
   return (
     <article className={compact ? "product-card product-card--compact" : "product-card"} aria-label={product.name}>
-      <a className="product-card__link" href={`/products/${product.id}`}>
+      <a className="product-card__link" href={`/products/${product.id}`} tabIndex={0}>
         <div className="product-card__image-wrap">
           {product.thumbnailUrl && product.thumbnailUrl !== failedUrl ? (
             // Firestore accepts merchant-managed image URLs from arbitrary hosts.

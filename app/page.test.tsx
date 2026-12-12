@@ -94,8 +94,8 @@ it("keeps products after the first four available in both home swipe sections", 
 
   const bestSection = screen.getByRole("region", { name: "오늘의 베스트" });
   const newestSection = screen.getByRole("region", { name: "새로 들어왔어요" });
-  expect(within(bestSection).getAllByRole("article")).toHaveLength(6);
-  expect(within(newestSection).getAllByRole("article")).toHaveLength(6);
+  expect(within(bestSection).getAllByRole("article", { hidden: true })).toHaveLength(6);
+  expect(within(newestSection).getAllByRole("article", { hidden: true })).toHaveLength(6);
   for (const [section, title] of [[bestSection, "오늘의 베스트"], [newestSection, "새로 들어왔어요"]] as const) {
     expect(within(section).getByRole("button", { name: title + " 이전 상품" })).toBeDisabled();
     expect(within(section).getByRole("button", { name: title + " 다음 상품" })).toBeEnabled();

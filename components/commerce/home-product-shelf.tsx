@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { HOME_GROUP_SIZE } from "../../lib/products/discovery";
 import type { Product } from "../../lib/products/types";
 import { ProductCard } from "./product-card";
@@ -20,10 +20,16 @@ function Chevron({ back = false }: { back?: boolean }) {
   </svg>;
 }
 
+// Server HTML stays fully navigable even if the interactive bundle never arrives.
+const subscribeToHydration = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
+
 export function HomeProductShelf({ title, eyebrow, browseHref, products, showRanks, children }: Props) {
   const id = useId();
   const track = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(0);
+  const interactive = useSyncExternalStore(subscribeToHydration, clientReady, serverReady);
   const pages = Math.ceil(products.length / HOME_GROUP_SIZE);
   const canPage = pages > 1;
   function goTo(index: number) {
@@ -50,7 +56,7 @@ export function HomeProductShelf({ title, eyebrow, browseHref, products, showRan
         {children}
         <div className="shelf-actions">
           <a className="home-section-heading__more" href={browseHref}>전체 보기</a>
-          {canPage && <div className="shelf-pagination">
+          {canPage && <div className="shelf-pagination" hidden={!interactive}>
             <button type="button" aria-label={title + " 이전 상품"} aria-controls={id} disabled={page <= 0} onClick={() => goTo(page - 1)}><Chevron back /></button>
             <span role="status" aria-live="polite" aria-atomic="true"><span className="sr-only">{title} 상품 묶음 </span>{page + 1} / {pages}</span>
             <button type="button" aria-label={title + " 다음 상품"} aria-controls={id} disabled={page >= pages - 1} onClick={() => goTo(page + 1)}><Chevron /></button>
@@ -66,7 +72,7 @@ export function HomeProductShelf({ title, eyebrow, browseHref, products, showRan
           if (el.clientWidth) setPage(Math.max(0, Math.min(pages - 1, Math.round(el.scrollLeft / el.clientWidth))));
         }}>
         {Array.from({ length: pages }, (_, i) => (
-          <div className="product-grid home-shelf__page" key={i}>
+          <div className="product-grid home-shelf__page" key={i} inert={interactive && i !== page}>
             {products.slice(i * HOME_GROUP_SIZE, (i + 1) * HOME_GROUP_SIZE).map(product =>
               <ProductCard product={product} key={product.id} rank={showRanks ? product.salesRank ?? undefined : undefined} />
             )}
