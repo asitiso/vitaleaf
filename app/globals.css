@@ -636,6 +636,13 @@ body { font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", Arial, sa
 .home-age-tabs { display: flex; gap: 5px; align-items: center; margin: 0 auto 2px 0; }
 .home-age-tabs a { padding: 8px 13px; border: 1px solid #d6e1d8; border-radius: 999px; color: #50655b; background: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
 .home-age-tabs a:first-child { border-color: var(--color-sage); color: #fff; background: var(--color-sage); }
+.home-discovery { min-width: 0; border-top: 1px solid #d9e4da; padding-top: 20px; }
+.home-discovery__heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.home-discovery__heading p { margin: 0 0 3px; color: var(--color-sage); font-size: 11px; font-weight: 800; letter-spacing: .14em; }
+.home-discovery__heading h2 { margin: 0; color: var(--color-forest); font-size: clamp(22px, 2.5vw, 28px); line-height: 1.3; letter-spacing: -.04em; }
+.home-discovery__heading a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: var(--color-sage); font-size: 14px; font-weight: 750; text-decoration: none; }
+.home-discovery__heading a:hover { text-decoration: underline; }
+.home-discovery__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .home-section-heading__more { margin-bottom: 8px; color: #4a6056; font-size: 13px; font-weight: 700; text-underline-offset: 4px; }
 .home-transparency { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(32px, 6vw, 72px); padding: clamp(30px, 4vw, 48px); border-radius: 8px; color: #fff; background: var(--color-forest); }
 .home-transparency h2 { margin: 0; font-size: clamp(30px, 4vw, 45px); line-height: 1.25; letter-spacing: -.045em; }
@@ -660,14 +667,26 @@ body { font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", Arial, sa
 .product-card__image-wrap { position: relative; display: grid; overflow: hidden; aspect-ratio: 1 / 1; place-items: center; border-radius: 6px; background: #eef2ec; }
 .product-card__image { width: 100%; height: 100%; object-fit: cover; transition: transform .25s ease; }
 .product-card__link:hover .product-card__image { transform: scale(1.025); }
-.product-card__image-fallback { color: #52665c; font-size: 13px; font-weight: 800; letter-spacing: .12em; }
+.category-art { --art-bg: #e5eee5; --art-fill: #bad0b6; --art-ink: #385744; position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; isolation: isolate; color: var(--art-ink); background: var(--art-bg); }
+.category-art[data-art="vitamin"] { --art-bg: #fff0d4; --art-fill: #ffc56b; --art-ink: #8d461c; }
+.category-art[data-art="probiotic"] { --art-bg: #e2efea; --art-fill: #9dcebb; --art-ink: #285c50; }
+.category-art[data-art="nutrition"] { --art-bg: #e5eff4; --art-fill: #a4c9d8; --art-ink: #31566a; }
+.category-art[data-art="wellness"] { --art-bg: #eee9f0; --art-fill: #cfbad4; --art-ink: #654970; }
+.category-art[data-art="food"] { --art-bg: #f5ecda; --art-fill: #debf82; --art-ink: #70552e; }
+.category-art[data-art="gift"] { --art-bg: #f7e7df; --art-fill: #e9b5a4; --art-ink: #854b3f; }
+.category-art::before { content: ""; position: absolute; z-index: -1; width: 63%; aspect-ratio: 1; border-radius: 50%; background: rgb(255 255 255 / 44%); }
+.category-art svg { display: block; width: 57%; height: 57%; max-height: 145px; }
+.category-art__brand { position: absolute; right: 10px; top: 8px; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+.category-art__legend { position: absolute; inset: auto 10px 8px; display: flex; align-items: end; flex-wrap: wrap; justify-content: space-between; gap: 2px 7px; }
+.category-art__legend strong { min-width: 0; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: clamp(11px, 1vw, 14px); font-weight: 750; }
+.category-art__legend small { margin-left: auto; font-size: 10px; white-space: nowrap; }
 .product-card__rank, .product-card__sold-out { position: absolute; top: 0; left: 0; display: grid; min-width: 38px; height: 38px; place-items: center; color: #fff; background: var(--color-forest); font-size: 14px; font-weight: 800; }
 .product-card__sold-out { inset: 0; width: auto; height: auto; background: rgb(24 50 41 / 70%); font-size: 17px; }
 .product-card__rank + .product-card__sold-out { z-index: 2; }
 .product-card__content { padding-top: 15px; }
 .product-card__category { color: #52665c; font-size: 12px; font-weight: 700; }
-.product-card h3 { min-height: 48px; margin: 4px 0 9px; color: #1f362d; font-size: 17px; line-height: 1.42; letter-spacing: -.025em; }
-.product-card__benefits { display: flex; min-height: 26px; gap: 5px; flex-wrap: wrap; padding: 0; margin: 0 0 10px; list-style: none; }
+.product-card h3 { margin: 3px 0 4px; color: #1f362d; font-size: 17px; font-weight: 650; line-height: 1.42; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.product-card__benefits { display: flex; gap: 5px; flex-wrap: wrap; padding: 0; margin: 7px 0 0; list-style: none; }
 .product-card__benefits li { padding: 4px 7px; border-radius: 2px; color: #365f4d; background: var(--color-mint); font-size: 11px; font-weight: 700; }
 .product-card__price-row { display: flex; gap: 7px; align-items: baseline; }
 .product-card__discount { color: var(--color-sale); font-size: 18px; }
@@ -676,6 +695,14 @@ body { font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", Arial, sa
 .product-card__rating { display: flex; gap: 5px; align-items: center; margin: 7px 0 0; color: #52645b; font-size: 12px; }
 .product-card__rating > span:first-child { color: #8a5b16; }
 .product-card__rating > span:last-child { padding-left: 6px; border-left: 1px solid #d5ddd7; color: #52645b; }
+.product-card--compact .product-card__link { height: 100%; display: grid; grid-template-columns: 68px minmax(0, 1fr); align-items: center; gap: 11px; padding: 10px; border: 1px solid #dbe5dc; border-radius: 10px; background: #fff; }
+.product-card--compact .product-card__link:hover { border-color: #97b7a4; }
+.product-card--compact .product-card__content { padding: 0; min-width: 0; }
+.product-card--compact h3 { font-size: 15px; }
+.product-card--compact .product-card__price { font-size: 16px; }
+.product-card--compact .category-art__brand, .product-card--compact .category-art__legend strong { display: none; }
+.product-card--compact .category-art__legend { inset: auto 3px 1px; }
+.product-card--compact .category-art svg { width: 66%; height: 66%; }
 .product-grid-state { display: grid; min-height: 260px; place-items: center; align-content: center; padding: 40px; border: 1px dashed #cbd9ce; border-radius: 7px; text-align: center; background: #fbfcfa; }
 .product-grid-state strong { font-size: 19px; }
 .product-grid-state p { margin: 6px 0 17px; color: #6b7c73; font-size: 14px; }
@@ -725,6 +752,7 @@ body { font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", Arial, sa
 .product-browser__results > .product-grid:first-of-type { margin-top: 25px; }
 
 @media (max-width: 1100px) {
+  .home-discovery__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .product-browser { grid-template-columns: 225px minmax(0, 1fr); gap: 28px; }
 }
@@ -767,11 +795,16 @@ body { font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", Arial, sa
   .home-product-section > .product-grid > :is(:nth-child(4n + 3), :nth-child(4n + 4)) { grid-row: 2; }
   .home-product-section > .product-grid > .product-card { scroll-snap-align: start; }
   .home-product-section > .product-grid > .product-card:nth-child(n + 5) { display: block; }
-  .product-card h3 { min-height: 43px; font-size: 15px; }
+  .product-card h3 { font-size: 15px; }
   .product-card__category, .product-card__rating { font-size: 11px; }
   .product-card__price { font-size: 16px; }
   .product-card__discount { font-size: 16px; }
   .product-card__benefits li:nth-child(n + 2) { display: none; }
+  .home-discovery__grid { gap: 9px; }
+  .home-discovery__grid .product-card__link { display: flex; flex-direction: column; align-items: stretch; gap: 7px; }
+  .home-discovery__grid .product-card__image-wrap { height: 68px; width: 100%; aspect-ratio: auto; }
+  .home-discovery__grid .product-card__image { object-fit: contain; }
+  .home-discovery__grid .category-art::before { width: 48px; }
   .products-page { padding-top: 16px; }
   .products-page__header { grid-template-columns: 1fr; gap: 3px; padding: 18px; margin-bottom: 18px; }
   .products-page__header p { margin-bottom: 1px; }

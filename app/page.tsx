@@ -1,10 +1,12 @@
 import Link from "next/link";
 
 import { ProductGrid } from "../components/commerce/product-grid";
+import { ProductCard } from "../components/commerce/product-card";
 import { getServerProducts } from "../lib/firebase/server-read";
 import { TRIAL_MAX_PRICE_WON } from "../lib/navigation/menu-state";
 import { STOREFRONT_DESTINATIONS, STOREFRONT_MENU } from "../lib/navigation/storefront-menu";
 import { SAMPLE_PRODUCTS } from "../lib/products/sample-products";
+import { HOME_GROUP_SIZE, selectDiscoveryProducts } from "../lib/products/discovery";
 import type { Product } from "../lib/products/types";
 import { formatFreeShippingCondition, STORE_POLICIES } from "../lib/site/policies";
 
@@ -53,6 +55,7 @@ export default async function Home() {
   const newProducts = products.filter((product) => product.isNew).sort(byNewest);
   const hasRanking = bestProducts.length > 0;
   const featured = hasRanking ? bestProducts : products;
+  const discovery = selectDiscoveryProducts(products, featured.slice(0, HOME_GROUP_SIZE));
   const browseHref = hasRanking ? STOREFRONT_DESTINATIONS.best.href : STOREFRONT_DESTINATIONS.products.href;
 
   return (
@@ -83,6 +86,17 @@ export default async function Home() {
             <ProductGrid status="ready" products={featured} showRanks={hasRanking} />
           </section>
 
+          {discovery.length > 0 && (
+            <section className="home-discovery" aria-labelledby="discovery-title">
+              <div className="home-discovery__heading">
+                <div><p>CATEGORY PICKS</p><h2 id="discovery-title">다른 상품 둘러보기</h2></div>
+                <Link href={STOREFRONT_DESTINATIONS.products.href}>전체 상품 보기 <span aria-hidden="true">→</span></Link>
+              </div>
+              <div className="home-discovery__grid">
+                {discovery.map(product => <ProductCard key={product.id} product={product} compact />)}
+              </div>
+            </section>
+          )}
           <HomePromoCards />
           <div className="home-proof-stack">
             <section className="home-trust-bar" aria-label="바이탈리프 품질 원칙">

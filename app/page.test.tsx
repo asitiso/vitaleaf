@@ -142,7 +142,32 @@ it("shows clearly labelled sample products when the catalog is empty", async () 
   expect(proofStack).toContainElement(screen.getByRole("region", { name: "바이탈리프 품질 원칙" }));
   expect(proofStack).toContainElement(screen.getByText("샘플 상품으로 쇼핑몰 기능을 미리 확인하고 있습니다."));
   expect(screen.getAllByRole("article", { name: "[샘플] 데일리 멀티비타민" })).toHaveLength(2);
-  expect(screen.getAllByRole("article", { name: "[샘플] 패밀리 건강 선물세트" })).toHaveLength(2);
+  for (const title of ["오늘의 베스트", "새로 들어왔어요"]) {
+    expect(within(screen.getByRole("region", { name: title })).getByRole("article", { name: "[샘플] 패밀리 건강 선물세트" })).toBeVisible();
+  }
+});
+
+it("surfaces four other in-stock products from different categories before the benefits", async () => {
+  const categories = ["vitamin", "vitamin", "vitamin", "vitamin", "vitamin", "비타민", "영양제", "nutrition", "gift", "food", "wellness"];
+  getProductsMock.mockResolvedValue(categories.map((category, i) => ({
+    ...productAt(i + 1), category, stock: i === 8 ? 0 : 3, isNew: false,
+  })));
+  render(await Home());
+  const discovery = screen.getByRole("region", { name: "다른 상품 둘러보기" });
+  const cards = within(discovery).getAllByRole("article");
+  expect(cards).toHaveLength(4);
+  expect(cards.map(card => within(card).getByRole("link").getAttribute("href"))).toEqual([
+    "/products/product-7", "/products/product-10", "/products/product-11", "/products/product-5",
+  ]);
+  expect(discovery.compareDocumentPosition(screen.getByRole("region", { name: "구매 혜택" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(within(discovery).getByRole("link", { name: "전체 상품 보기" })).toHaveAttribute("href", "/products");
+});
+
+it("omits discovery when there is nothing else to buy and never mixes in demo inventory", async () => {
+  getProductsMock.mockResolvedValue([product, { ...productAt(2), salesRank: null, isBest: false, stock: 0 }]);
+  render(await Home());
+  expect(screen.queryByRole("region", { name: "다른 상품 둘러보기" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("article", { name: /\[샘플\]/ })).not.toBeInTheDocument();
 });
 
 it("shows an ordinary purchasable product without inventing a bestseller rank", async () => {

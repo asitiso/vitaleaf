@@ -80,8 +80,8 @@ it("keeps native browser navigation for product detail links", () => {
   expect(preventedBeforeBrowserNavigation).toBe(false);
 });
 
-it("replaces a broken non-empty thumbnail with the existing decorative brand fallback", () => {
-  render(<ProductCard product={{ ...product, stock: 3 }} />);
+it("uses category artwork only when the merchant photo is unavailable, and retries a replacement URL", () => {
+  const { rerender } = render(<ProductCard product={{ ...product, stock: 3, category: "유산균" }} />);
 
   const card = screen.getByRole("article", { name: product.name });
   const thumbnail = card.querySelector("img");
@@ -91,11 +91,26 @@ it("replaces a broken non-empty thumbnail with the existing decorative brand fal
   fireEvent.error(thumbnail as HTMLImageElement);
 
   expect(card.querySelector("img")).not.toBeInTheDocument();
-  expect(within(card).getByText("VITALEAF")).toHaveAttribute("aria-hidden", "true");
+  expect(card.querySelector('[data-art="probiotic"]')).toHaveAttribute("aria-hidden", "true");
+  expect(card).toHaveTextContent("분류 이미지");
   expect(within(card).getByRole("link", { name: /데일리 오메가3/ })).toHaveAttribute(
     "href",
     "/products/omega-3",
   );
+  rerender(<ProductCard product={{ ...product, stock: 3, thumbnailUrl: "/new-photo.jpg" }} />);
+  expect(card.querySelector("img")).toHaveAttribute("src", "/new-photo.jpg");
+  expect(card.querySelector("[data-art]")).not.toBeInTheDocument();
+});
+
+it("distinguishes missing-photo categories and keeps price next to the name", () => {
+  const { container } = render(<>
+    <ProductCard product={{ ...product, category: "vitamin", thumbnailUrl: "" }} />
+    <ProductCard product={{ ...product, category: "gift", thumbnailUrl: "" }} />
+  </>);
+  expect([...container.querySelectorAll("[data-art]")].map(el => el.getAttribute("data-art"))).toEqual(["vitamin", "gift"]);
+  for (const card of container.querySelectorAll("article")) {
+    expect(card.querySelector("h3")?.nextElementSibling).toHaveTextContent("32,000원");
+  }
 });
 
 it("shows the lowest active option price and hides misleading product-level discounts when prices vary", () => {
