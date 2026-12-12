@@ -20,12 +20,12 @@ Small catalogue, uneven last page, swipe/resize/keyboard behavior, category alia
 
 ### Task 1: Surface other categories and make missing photos distinguishable
 
-- [ ] Add failing tests in app/page.test.tsx and components/commerce/product-card.test.tsx: no repeated first-four IDs, one-per-category preference, no empty discovery, working detail links, distinct decorative art and unmodified real photos.
-- [ ] Implement selectDiscoveryProducts in lib/products/discovery.ts, shared card artwork and compact price-first cards. Place discovery before benefits in app/page.tsx.
-- [ ] Verify with focused Vitest and commit.
+- [x] Add failing tests in app/page.test.tsx and components/commerce/product-card.test.tsx: no repeated first-four IDs, one-per-category preference, no empty discovery, working detail links, distinct decorative art and unmodified real photos.
+- [x] Implement selectDiscoveryProducts in lib/products/discovery.ts, shared card artwork and compact price-first cards. Place discovery before benefits in app/page.tsx.
+- [x] Verify with focused Vitest and commit.
 
 ### Task 2: Browse each shelf in four-product pages
 
-- [ ] Extend tests/home-viewport.mjs and app/page.test.tsx for next/previous, disabled endpoints, accessible swipe pages and the existing 3-second preview. Confirm current desktop behavior fails.
-- [ ] Implement HomeProductShelf and its native scroll-snap pages, controls and small-screen layout. Replace only the obsolete hidden-card CSS/test.
-- [ ] Verify 320–1440px, keyboard and a sample product → detail → basket → checkout without placing an order. Run pnpm test, lint and build:vercel. Commit.
+- [x] Extend tests/home-viewport.mjs and app/page.test.tsx for next/previous, disabled endpoints, accessible swipe pages and the existing 3-second preview. Confirm current desktop behavior fails.
+- [x] Implement HomeProductShelf and its native scroll-snap pages, controls and small-screen layout. Replace only the obsolete hidden-card CSS/test.
+- [x] Verify 320–1440px, keyboard and a sample product → detail → basket → checkout without placing an order. Run pnpm test, lint and build:vercel. Commit.

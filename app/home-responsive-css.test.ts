@@ -34,17 +34,7 @@ describe("mobile home discovery contract", () => {
     expect(rule(".home-mobile-search")).toMatch(/display:\s*flex/);
   });
 
-  it("keeps four desktop products and exposes a two-row swipe rail on mobile", () => {
-    const overflowCards = ".home-product-section > .product-grid > .product-card:nth-child(n + 5)";
-    const mobileGrid = rule(".home-product-section > .product-grid");
-
-    expect(baseRule(overflowCards)).toMatch(/display:\s*none/);
-    expect(rule(overflowCards)).toMatch(/display:\s*block/);
-    expect(mobileGrid).toMatch(/grid-template-rows:\s*repeat\(2,\s*auto\)/);
-    expect(mobileGrid).toMatch(/grid-auto-flow:\s*column/);
-    expect(mobileGrid).toMatch(/overflow-x:\s*auto/);
-    expect(mobileGrid).toMatch(/scroll-snap-type:\s*x\s+mandatory/);
-  });
+  // Actual paging, responsive visibility and touch gestures are exercised in tests/home-viewport.mjs.
 
   it("keeps age tabs on one horizontal line instead of stacking Korean syllables", () => {
     expect(rule(".home-age-tabs a")).toMatch(/flex:\s*0\s+0\s+auto/);

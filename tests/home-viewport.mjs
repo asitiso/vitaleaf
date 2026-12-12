@@ -1,14 +1,15 @@
 // Browser smoke test: BASE_URL points at a running shop. PW_CORE may point to
 // an existing Playwright installation so no production dependency is needed.
+// Use full Chromium for native touch/fling/snap; headless-shell lacks that compositor.
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 const loadBrowser = createRequire(import.meta.url);
 const { chromium } = loadBrowser(process.env.PW_CORE || 'playwright-core');
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN });
+  const browser = await chromium.launch({ channel: 'chromium', executablePath: process.env.CHROME_BIN });
   try {
-    for (const [width, height] of [[390, 844], [1440, 900]]) {
+    for (const [width, height] of [[320, 640], [390, 844], [1440, 900]]) {
       const page = await browser.newPage({ viewport: { width, height }, isMobile: width < 500 });
       await page.addInitScript(() => {
         setTimeout(() => {
@@ -29,12 +30,48 @@ const { chromium } = loadBrowser(process.env.PW_CORE || 'playwright-core');
       await page.waitForFunction(() => window.__homeAtThreeSeconds, null, { timeout: 4000 });
       const sample = await page.evaluate(() => window.__homeAtThreeSeconds);
       assert.ok(sample.visible && sample.ms < 3150, 'First name and price at three seconds: '+JSON.stringify(sample));
-      const cards = page.locator('.home-product-section').first().locator('article');
+      const best = page.locator('.home-product-section').first();
+      const cards = best.locator('article');
       if (width === 390 && await cards.count() >= 2) {
         const one = await cards.first().boundingBox(), two = await cards.nth(1).boundingBox();
         assert.ok(one && two && Math.abs(one.y - two.y) < 2 && two.x > one.x, 'Top two ranks must be side by side');
       }
       console.log(width + 'px: full first product name and price visible at ' + Math.round(sample.ms) + 'ms');
+      if (await cards.count() > 4) {
+        const next = best.getByRole('button', { name: /다음 상품/ });
+        const prev = best.getByRole('button', { name: /이전 상품/ });
+        assert.equal(await next.count(), 1, 'Shoppers can browse past the first four without leaving home');
+        assert.ok(await prev.isDisabled());
+        const rail = best.getByRole('group', { name: /상품 목록/ });
+        const count = await cards.count(), groups = Math.ceil(count / 4);
+        const checkPage = async n => {
+          await page.waitForFunction(({ n, groups }) => {
+            const section = document.querySelector('.home-product-section');
+            const track = section.querySelector('[tabindex="0"][role="group"]');
+            const viewport = track.getBoundingClientRect();
+            const cards = [...section.querySelectorAll('article')].slice(n * 4, n * 4 + 4);
+            return section.querySelector('[role="status"]')?.textContent.includes((n + 1)+' / '+groups) && cards.length && cards.every(c => {
+              const r = c.getBoundingClientRect();
+              return r.width > 0 && r.left >= viewport.left - 1 && r.right <= viewport.right + 1;
+            });
+          }, { n, groups });
+        };
+        await next.click();
+        await checkPage(1);
+        await rail.focus();
+        await page.keyboard.press('End');
+        await checkPage(groups - 1);
+        assert.ok(await next.isDisabled(), 'No wrap at the end of the shelf');
+        await page.keyboard.press('Home');
+        await checkPage(0);
+        await page.keyboard.press('ArrowRight');
+        await checkPage(1);
+        await page.setViewportSize({ width: width < 500 ? 620 : 1024, height });
+        await checkPage(1);
+        await prev.click();
+        await checkPage(0);
+        console.log(width + 'px: next/previous, keyboard, resize, and final group verified');
+      }
       await page.close();
     }
     for (const width of [320, 390, 620]) {
@@ -46,9 +83,28 @@ const { chromium } = loadBrowser(process.env.PW_CORE || 'playwright-core');
       assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= width,
         `Search button extends beyond ${width}px: ${JSON.stringify(bounds)}`);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
-      const rail = page.locator('.home-product-section .product-grid').first();
-      const needsSwipe = await rail.locator('article').count() > 4;
-      if (needsSwipe) assert.ok(await rail.evaluate(el => { el.scrollLeft = el.scrollWidth; return el.scrollLeft > 0; }));
+      const shelf = page.locator('.home-product-section').first();
+      const needsSwipe = await shelf.locator('article').count() > 4;
+      if (needsSwipe) {
+        const rail = shelf.getByRole('group', { name: /상품 목록/ });
+        const firstCard = rail.locator('article').first();
+        await firstCard.scrollIntoViewIfNeeded();
+        const box = await firstCard.boundingBox();
+        assert.ok(box);
+        const touch = await page.context().newCDPSession(page);
+        const y = Math.max(10, Math.min(830, box.y + box.height / 3));
+        for (let step = 0; step <= 8; step++) {
+          await touch.send('Input.dispatchTouchEvent', { type: step ? 'touchMove' : 'touchStart', touchPoints: [{ x: width * (.83 - .67 * step / 8), y }] });
+        }
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await page.waitForFunction(() => {
+          const track = document.querySelector('.home-product-section [role="group"][tabindex="0"]');
+          const index = Math.round(track.scrollLeft / track.clientWidth);
+          return index > 0 && Math.abs(track.scrollLeft - index * track.clientWidth) <= 1 &&
+            document.querySelector('.home-product-section [role="status"]').textContent.includes((index + 1) + ' / ');
+        });
+        await touch.detach();
+      }
       await search.getByRole('searchbox').fill('비타민');
       await button.click();
       await page.waitForURL(url => url.pathname === '/products' && url.searchParams.get('q') === '비타민');

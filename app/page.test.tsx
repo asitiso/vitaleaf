@@ -96,8 +96,11 @@ it("keeps products after the first four available in both home swipe sections", 
   const newestSection = screen.getByRole("region", { name: "새로 들어왔어요" });
   expect(within(bestSection).getAllByRole("article")).toHaveLength(6);
   expect(within(newestSection).getAllByRole("article")).toHaveLength(6);
-  expect(within(bestSection).getByText("옆으로 밀어 더 보기")).toBeVisible();
-  expect(within(newestSection).getByText("옆으로 밀어 더 보기")).toBeVisible();
+  for (const [section, title] of [[bestSection, "오늘의 베스트"], [newestSection, "새로 들어왔어요"]] as const) {
+    expect(within(section).getByRole("button", { name: title + " 이전 상품" })).toBeDisabled();
+    expect(within(section).getByRole("button", { name: title + " 다음 상품" })).toBeEnabled();
+    expect(within(section).getByRole("status")).toHaveTextContent("1 / 2");
+  }
 });
 
 it("places the mobile purchase benefits after the best products", async () => {
@@ -176,6 +179,7 @@ it("shows an ordinary purchasable product without inventing a bestseller rank", 
   const featured = screen.getByRole("region", { name: "판매 상품" });
   expect(within(featured).getByRole("article", { name: product.name })).toBeVisible();
   expect(within(featured).queryByLabelText(/판매 순위/)).toBeNull();
+  expect(within(featured).queryByRole("button", { name: /다음 상품/ })).not.toBeInTheDocument();
   expect(within(featured).getByRole("link", { name: "전체 보기" })).toHaveAttribute("href", "/products");
   expect(screen.queryByText("조건에 맞는 상품이 없습니다")).not.toBeInTheDocument();
 });

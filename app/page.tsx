@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ProductGrid } from "../components/commerce/product-grid";
+import { HomeProductShelf } from "../components/commerce/home-product-shelf";
 import { ProductCard } from "../components/commerce/product-card";
 import { getServerProducts } from "../lib/firebase/server-read";
 import { TRIAL_MAX_PRICE_WON } from "../lib/navigation/menu-state";
@@ -70,53 +70,38 @@ export default async function Home() {
         <Link href={STOREFRONT_DESTINATIONS.products.href}>전체 상품 <span aria-hidden="true">→</span></Link>
       </header>
 
-      <>
-          <section className="home-product-section" aria-labelledby="best-products-title">
-            <div className="home-section-heading">
-              <div><p>{hasRanking ? "DAILY RANKING" : "VITALEAF SHOP"}</p><h2 id="best-products-title">{hasRanking ? "오늘의 베스트" : "판매 상품"}</h2></div>
-              <nav className="home-age-tabs" aria-label={hasRanking ? "연령대별 베스트 탐색" : "연령대별 상품 탐색"}>
-                <Link href={browseHref}>전체</Link>
-                {STOREFRONT_MENU.ages.map((age) => (
-                  <Link key={age.key} href={age.href}>{age.label}</Link>
-                ))}
-              </nav>
-              <Link className="home-section-heading__more" href={browseHref}>전체 보기</Link>
-            </div>
-            {featured.length > 4 ? <p className="home-product-swipe-hint">옆으로 밀어 더 보기</p> : null}
-            <ProductGrid status="ready" products={featured} showRanks={hasRanking} />
-          </section>
+      <HomeProductShelf title={hasRanking ? "오늘의 베스트" : "판매 상품"} eyebrow={hasRanking ? "DAILY RANKING" : "VITALEAF SHOP"}
+        products={featured} browseHref={browseHref} showRanks={hasRanking}>
+        <nav className="home-age-tabs" aria-label={hasRanking ? "연령대별 베스트 탐색" : "연령대별 상품 탐색"}>
+          <Link href={browseHref}>전체</Link>
+          {STOREFRONT_MENU.ages.map((age) => <Link key={age.key} href={age.href}>{age.label}</Link>)}
+        </nav>
+      </HomeProductShelf>
 
-          {discovery.length > 0 && (
-            <section className="home-discovery" aria-labelledby="discovery-title">
-              <div className="home-discovery__heading">
-                <div><p>CATEGORY PICKS</p><h2 id="discovery-title">다른 상품 둘러보기</h2></div>
-                <Link href={STOREFRONT_DESTINATIONS.products.href}>전체 상품 보기 <span aria-hidden="true">→</span></Link>
-              </div>
-              <div className="home-discovery__grid">
-                {discovery.map(product => <ProductCard key={product.id} product={product} compact />)}
-              </div>
-            </section>
-          )}
-          <HomePromoCards />
-          <div className="home-proof-stack">
-            <section className="home-trust-bar" aria-label="바이탈리프 품질 원칙">
-              <div><strong>식약처 인정</strong><span>기능성 원료 기준 확인</span></div>
-              <div><strong>GMP 제조</strong><span>안전한 제조 환경</span></div>
-              <div><strong>투명한 표기</strong><span>원산지와 함량 공개</span></div>
-              <div><strong>품질 검사</strong><span>출고 전 기준 검토</span></div>
-            </section>
-            {isSampleCatalog ? <p className="sample-catalog-notice">샘플 상품으로 쇼핑몰 기능을 미리 확인하고 있습니다.</p> : null}
+      {discovery.length > 0 && (
+        <section className="home-discovery" aria-labelledby="discovery-title">
+          <div className="home-discovery__heading">
+            <div><p>CATEGORY PICKS</p><h2 id="discovery-title">다른 상품 둘러보기</h2></div>
+            <Link href={STOREFRONT_DESTINATIONS.products.href}>전체 상품 보기 <span aria-hidden="true">→</span></Link>
           </div>
+          <div className="home-discovery__grid">
+            {discovery.map(product => <ProductCard key={product.id} product={product} compact />)}
+          </div>
+        </section>
+      )}
+      <HomePromoCards />
+      <div className="home-proof-stack">
+        <section className="home-trust-bar" aria-label="바이탈리프 품질 원칙">
+          <div><strong>식약처 인정</strong><span>기능성 원료 기준 확인</span></div>
+          <div><strong>GMP 제조</strong><span>안전한 제조 환경</span></div>
+          <div><strong>투명한 표기</strong><span>원산지와 함량 공개</span></div>
+          <div><strong>품질 검사</strong><span>출고 전 기준 검토</span></div>
+        </section>
+        {isSampleCatalog ? <p className="sample-catalog-notice">샘플 상품으로 쇼핑몰 기능을 미리 확인하고 있습니다.</p> : null}
+      </div>
 
-          {newProducts.length > 0 && <section className="home-product-section" aria-labelledby="new-products-title">
-            <div className="home-section-heading">
-              <div><p>JUST ARRIVED</p><h2 id="new-products-title">새로 들어왔어요</h2></div>
-              <Link className="home-section-heading__more" href={STOREFRONT_DESTINATIONS.newest.href}>전체 보기</Link>
-            </div>
-            {newProducts.length > 4 ? <p className="home-product-swipe-hint">옆으로 밀어 더 보기</p> : null}
-            <ProductGrid status="ready" products={newProducts} />
-          </section>}
-      </>
+      {newProducts.length > 0 && <HomeProductShelf title="새로 들어왔어요" eyebrow="JUST ARRIVED"
+        products={newProducts} browseHref={STOREFRONT_DESTINATIONS.newest.href} />}
 
       <section className="home-transparency" aria-labelledby="transparency-title">
         <div>
