@@ -1,0 +1,25 @@
+# Store Menu Implementation Plan
+
+> **For agentic workers:** Use superpowers:executing-plans or superpowers:subagent-driven-development to implement this plan task-by-task.
+
+**Goal:** Choose a shopping destination without scrolling through unrelated groups.
+
+**Architecture:** Reuse the storefront menu and existing document links. Keep all groups side by side on desktop; switch among the same groups in the mobile drawer.
+
+**Tech Stack:** React, Next.js, CSS, Vitest, Chromium.
+
+**Spec:** docs/superpowers/specs/2026-12-12-store-menu-design.md
+
+## Global Constraints
+
+Keep current URLs, compact search, header height on phones, authenticated/guest actions and the product-first homepage. No new dependencies, Firebase changes or production writes.
+
+## Review Focus
+
+Short screens, keyboard-only activation, hidden groups excluded from focus, resize while a menu is open, guest vs member navigation.
+
+### Task 1: Redesign the shared menu
+
+- [ ] Add behavior tests to components/shell/{site-header,mega-menu}.test.tsx for new arrivals, mobile group switching, correct destinations, account/shopping separation, and update responsive tests to match the selected group. Run focused tests and observe failures.
+- [ ] Update lib/navigation/storefront-menu.ts, components/shell/{site-header,mega-menu}.tsx and app/globals.css; use accessible buttons/links, native document navigation when the menu unmounts, keep the groups data-driven.
+- [ ] Prove the visible links on 320–1440px, actual category, health, age, sorting, search and account routes, Escape and resize in tests/store-menu-viewport.mjs. Run full tests, lint, production build; record before/after. Commit locally.
