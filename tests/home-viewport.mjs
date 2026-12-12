@@ -8,6 +8,21 @@ const { chromium } = loadBrowser(process.env.PW_CORE || 'playwright-core');
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN });
   try {
+    for (const [width, height] of [[390, 844], [1440, 900]]) {
+      const page = await browser.newPage({ viewport: { width, height }, isMobile: width < 500 });
+      await page.goto(process.env.BASE_URL || 'http://localhost:3000', { waitUntil: 'commit' });
+      const first = page.locator('.home-product-section article').first();
+      if (width === 390) {
+        const second = page.locator('.home-product-section article').nth(1);
+        const one = await first.boundingBox(), two = await second.boundingBox();
+        assert.ok(one && two && Math.abs(one.y - two.y) < 2 && two.x > one.x, 'Top two ranks must be side by side');
+      }
+      for (const item of [first.locator('h3'), first.locator('.product-card__price')]) {
+        const box = await item.boundingBox();
+        assert.ok(box && box.y >= 0 && box.y + box.height <= height, 'Product name and price must fit above the fold at '+width);
+      }
+      await page.close();
+    }
     for (const width of [320, 390, 620]) {
       const page = await browser.newPage({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
       await page.goto(process.env.BASE_URL || 'http://localhost:3000');

@@ -15,11 +15,9 @@ const byNewest = (left: Product, right: Product) =>
   (right.createdAt?.getTime() ?? Number.NEGATIVE_INFINITY) -
   (left.createdAt?.getTime() ?? Number.NEGATIVE_INFINITY);
 
-function HomePromoCards({ placement }: { placement: "desktop" | "mobile" }) {
-  const label = placement === "mobile" ? "모바일 구매 혜택" : "데스크톱 구매 혜택";
-
+function HomePromoCards() {
   return (
-    <section className={`home-promo-stack home-promo-stack--${placement}`} aria-label={label}>
+    <section className="home-promo-stack" aria-label="구매 혜택">
       <Link className="home-promo-card home-promo-card--coupon" href={STOREFRONT_DESTINATIONS.trial.href}>
         <span>WELCOME BENEFIT</span>
         <strong>{TRIAL_MAX_PRICE_WON.toLocaleString("ko-KR")}원 이하 첫 구매 추천</strong>
@@ -61,25 +59,10 @@ export default async function Home() {
         <input id="home-product-search" name="q" type="search" placeholder="상품명, 성분, 기능을 검색하세요" />
         <button type="submit">검색</button>
       </form>
-      <section className="home-promotions" aria-label="주요 혜택">
-        <div className="home-hero">
-          <p className="home-hero__eyebrow">매일의 기본을 제대로</p>
-          <h1>하루 한 번, <br />기초 건강을 빈틈없이</h1>
-          <p>필요한 기능성과 함량을 확인하고 내 생활에 맞는 건강 루틴을 시작하세요.</p>
-          <Link className="home-hero__action" href={STOREFRONT_DESTINATIONS.products.href}>기초 건강 상품 보기 <span aria-hidden="true">→</span></Link>
-        </div>
-        <HomePromoCards placement="desktop" />
-      </section>
-
-      <div className="home-proof-stack">
-        <section className="home-trust-bar" aria-label="바이타리프 품질 원칙">
-          <div><strong>식약처 인정</strong><span>기능성 원료 기준 확인</span></div>
-          <div><strong>GMP 제조</strong><span>안전한 제조 환경</span></div>
-          <div><strong>투명한 표기</strong><span>원산지와 함량 공개</span></div>
-          <div><strong>품질 검사</strong><span>출고 전 기준 검토</span></div>
-        </section>
-        {isSampleCatalog ? <p className="sample-catalog-notice">샘플 상품으로 쇼핑몰 기능을 미리 확인하고 있습니다.</p> : null}
-      </div>
+      <header className="home-intro">
+        <div><p>VITALEAF 건강 스토어</p><h1>성분으로 고르는 건강기능식품</h1></div>
+        <Link href={STOREFRONT_DESTINATIONS.products.href}>전체 상품 <span aria-hidden="true">→</span></Link>
+      </header>
 
       <>
           <section className="home-product-section" aria-labelledby="best-products-title">
@@ -97,7 +80,16 @@ export default async function Home() {
             <ProductGrid status={bestProducts.length ? "ready" : "empty"} products={bestProducts} showRanks />
           </section>
 
-          <HomePromoCards placement="mobile" />
+          <HomePromoCards />
+          <div className="home-proof-stack">
+            <section className="home-trust-bar" aria-label="바이탈리프 품질 원칙">
+              <div><strong>식약처 인정</strong><span>기능성 원료 기준 확인</span></div>
+              <div><strong>GMP 제조</strong><span>안전한 제조 환경</span></div>
+              <div><strong>투명한 표기</strong><span>원산지와 함량 공개</span></div>
+              <div><strong>품질 검사</strong><span>출고 전 기준 검토</span></div>
+            </section>
+            {isSampleCatalog ? <p className="sample-catalog-notice">샘플 상품으로 쇼핑몰 기능을 미리 확인하고 있습니다.</p> : null}
+          </div>
 
           <section className="home-product-section" aria-labelledby="new-products-title">
             <div className="home-section-heading">

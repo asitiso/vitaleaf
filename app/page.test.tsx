@@ -56,12 +56,12 @@ it("renders the approved professional merchandising sections", async () => {
 
   render(await Home());
 
-  expect(screen.getByRole("heading", { name: "하루 한 번, 기초 건강을 빈틈없이" })).toBeInTheDocument();
-  const desktopBenefits = screen.getByRole("region", { name: "데스크톱 구매 혜택" });
+  expect(screen.getByRole("heading", { level: 1, name: /건강기능식품/ })).toBeInTheDocument();
+  const desktopBenefits = screen.getByRole("region", { name: "구매 혜택" });
   expect(within(desktopBenefits).getByText("30,000원 이하 첫 구매 추천")).toBeVisible();
   expect(within(desktopBenefits).getByRole("link", { name: /30,000원 이하 첫 구매 추천/ })).toHaveAttribute("href", "/products?promotion=trial");
   expect(within(desktopBenefits).getByRole("link", { name: /결제 확인 후/ })).toHaveAttribute("href", "/products?stock=1");
-  expect(screen.getByRole("region", { name: "바이타리프 품질 원칙" })).toBeInTheDocument();
+  expect(screen.getByRole("region", { name: "바이탈리프 품질 원칙" })).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "오늘의 베스트" })).toBeInTheDocument();
   expect(screen.getByRole("navigation", { name: "연령대별 베스트 탐색" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "30대" })).toHaveAttribute("href", "/products?age=30");
@@ -81,7 +81,7 @@ it("places a product search before the hero for mobile shoppers", async () => {
   render(await Home());
 
   const search = screen.getByRole("search", { name: "홈 상품 검색" });
-  const hero = screen.getByRole("heading", { name: "하루 한 번, 기초 건강을 빈틈없이" }).closest("section");
+  const hero = screen.getByRole("heading", { level: 1, name: /건강기능식품/ });
   expect(search).toHaveAttribute("action", "/products");
   expect(within(search).getByRole("searchbox", { name: "상품 검색" })).toHaveAttribute("name", "q");
   expect(search.compareDocumentPosition(hero!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -106,7 +106,8 @@ it("places the mobile purchase benefits after the best products", async () => {
   render(await Home());
 
   const bestSection = screen.getByRole("heading", { name: "오늘의 베스트" }).closest("section");
-  const mobileBenefits = screen.getByRole("region", { name: "모바일 구매 혜택" });
+  const mobileBenefits = screen.getByRole("region", { name: "구매 혜택" });
+  expect(bestSection!.compareDocumentPosition(screen.getByRole("region", { name: /품질 원칙/ })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
   expect(bestSection).not.toBeNull();
   expect(bestSection!.compareDocumentPosition(mobileBenefits) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -122,7 +123,7 @@ it("renders the home delivery promotion from the shared shipping policy", async 
 
   try {
     render(await Home());
-    const desktopBenefits = screen.getByRole("region", { name: "데스크톱 구매 혜택" });
+    const desktopBenefits = screen.getByRole("region", { name: "구매 혜택" });
     expect(within(desktopBenefits).getByText("결제 확인 후 정책 기준 순차 출고")).toBeVisible();
     expect(within(desktopBenefits).getByText("5만원 이상 무료배송")).toBeVisible();
   } finally {
@@ -138,7 +139,7 @@ it("shows clearly labelled sample products when the catalog is empty", async () 
   expect(screen.getByText("샘플 상품으로 쇼핑몰 기능을 미리 확인하고 있습니다.")).toBeVisible();
   const proofStack = container.querySelector(".home-proof-stack");
   expect(proofStack).not.toBeNull();
-  expect(proofStack).toContainElement(screen.getByRole("region", { name: "바이타리프 품질 원칙" }));
+  expect(proofStack).toContainElement(screen.getByRole("region", { name: "바이탈리프 품질 원칙" }));
   expect(proofStack).toContainElement(screen.getByText("샘플 상품으로 쇼핑몰 기능을 미리 확인하고 있습니다."));
   expect(screen.getAllByRole("article", { name: "[샘플] 데일리 멀티비타민" })).toHaveLength(2);
   expect(screen.getAllByRole("article", { name: "[샘플] 패밀리 건강 선물세트" })).toHaveLength(2);
