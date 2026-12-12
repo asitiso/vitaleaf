@@ -139,9 +139,12 @@ export function getProductDisplayPrice(product: PurchaseOptionSource) {
   const pool = available.length ? available : active;
   const floor = Math.min(...pool.map(option => option.priceAdjustment));
   const cheapest = pool.filter(option => option.priceAdjustment === floor);
+  const varies = cheapest.length < pool.length;
   return {
     price: product.price + floor,
-    varies: cheapest.length < pool.length,
+    varies,
+    // The merchant's original price belongs to the unadjusted default pack.
+    canCompareOriginalPrice: !varies && floor === 0 && cheapest.some(option => option.isDefault),
     basisLabel: available.length && cheapest.length === 1 && cheapest[0].sku ? cheapest[0].label : null,
     basisCount: available.length ? cheapest.length : 0,
   };

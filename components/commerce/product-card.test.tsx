@@ -194,3 +194,14 @@ it("does not advertise a base-price discount for a different priced pack", () =>
   expect(screen.queryByText("20%")).not.toBeInTheDocument();
   expect(screen.queryByText("40,000원")).not.toBeInTheDocument();
 });
+
+it.each([0, 2_000])("does not apply the unavailable default's discount to a non-default pack (default adjustment %s)", (defaultAdjustment) => {
+  render(<ProductCard product={{ ...product, stock: 5, purchaseOptions: [
+    { id: "regular", label: "기본 세트", durationMonths: null, sku: "REG", priceAdjustment: defaultAdjustment, stock: 0, active: true, isDefault: true },
+    { id: "other", label: "별도 세트", durationMonths: null, sku: "ALT", priceAdjustment: 0, stock: 5, active: true, isDefault: false },
+  ] }} />);
+  expect(screen.getByText("32,000원")).toBeVisible();
+  expect(screen.getByText("별도 세트 기준")).toBeVisible();
+  expect(screen.queryByText("20%")).not.toBeInTheDocument();
+  expect(screen.queryByText("40,000원")).not.toBeInTheDocument();
+});

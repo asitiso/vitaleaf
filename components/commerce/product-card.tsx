@@ -15,7 +15,7 @@ const discountRate = (product: Product): number | null => {
 
 export function ProductCard({ product, rank, compact = false }: { product: Product; rank?: number; compact?: boolean }) {
   const displayPrice = getProductDisplayPrice(product);
-  const discount = !displayPrice.varies && displayPrice.price === product.price ? discountRate(product) : null;
+  const discount = displayPrice.canCompareOriginalPrice ? discountRate(product) : null;
   const packCaption = displayPrice.basisLabel ? `${displayPrice.basisLabel} 기준`
     : displayPrice.basisCount > 1 ? `${displayPrice.basisCount}가지 구성` : null;
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
